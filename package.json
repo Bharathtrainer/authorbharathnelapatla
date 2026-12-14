@@ -1,0 +1,8 @@
+{
+  "name": "author-bharath-reading-room",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Password-protected personal flipbook reader; book files stay in the owner's browser",
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=20"}
+}
