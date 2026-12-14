@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#341923">
+<title>Bharath Nelapatla · Private Reading Room</title>
+<link rel="stylesheet" href="/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div class="grain"></div>
+<section id="login" class="login-screen hidden">
+  <div class="login-panel">
+    <span class="seal">BN</span><p class="eyebrow">THE LONG STORY · PRIVATE LIBRARY</p>
+    <h1>A room for<br><em>your stories.</em></h1>
+    <p>Four books. A lifetime of memories. Unlock your personal reading collection.</p>
+    <form id="loginForm"><label for="password">Reading room password</label>
+      <input type="password" id="password" required autocomplete="current-password" placeholder="Enter your password">
+      <button type="submit" class="primary">Enter the reading room <span aria-hidden="true">→</span></button>
+      <p class="error" id="loginError" role="status"></p></form>
+    <small>Private reading only · No sales or public registration</small>
+  </div>
+</section>
+<div id="site" class="hidden">
+  <header class="nav"><div class="brand"><span class="seal mini">BN</span><div><b>Bharath Nelapatla</b><small>The Reading Room</small></div></div>
+    <button id="lock" class="outline">Lock library <span aria-hidden="true">⌁</span></button></header>
+  <main id="shelf" class="shell">
+    <section class="hero"><p class="eyebrow">THE LONG STORY COLLECTION</p><h1>Four books.<br><em>One unfolding journey.</em></h1>
+      <p>A quiet space to revisit the stories that made you who you are.</p>
+      <div class="gold-line"></div></section>
+    <div class="shelf-top"><div><p class="eyebrow">YOUR BOOKSHELF</p><h2>Choose a book</h2></div><span class="volume-label">04 VOLUMES</span></div>
+    <section id="books" class="books" aria-label="Bookshelf"></section>
+    <aside class="privacy"><span class="privacy-icon">♧</span><div><strong>Your manuscript pages stay with you.</strong>
+      <p>Import each book's PDF once on this device. The file is saved in your browser, not uploaded to GitHub or Render. This private website cannot read your other files.</p></div></aside>
+    <footer>For personal reading and reference only <span>© Bharath Nelapatla</span></footer>
+  </main>
+  <section id="reader" class="reader hidden" aria-label="Flipbook reader">
+    <div class="reader-head"><button id="back" class="text-btn">← Back to bookshelf</button>
+      <div><p class="eyebrow" id="readerSubtitle">A LONG STORY</p><h2 id="readerTitle">Book</h2></div>
+      <button id="replacePdf" class="outline">Replace PDF</button></div>
+    <div class="reader-stage">
+      <div class="reader-tools">
+        <button id="prev" aria-label="Previous page">←</button>
+        <span class="pagecount"><b id="currentPage">1</b><span> / </span><span id="totalPages">—</span></span>
+        <button id="next" aria-label="Next page">→</button>
+        <span class="separator"></span>
+        <button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button>
+        <button id="fullscreen" aria-label="Fullscreen">⛶</button>
+      </div>
+      <div class="book-viewport" id="bookViewport">
+        <div id="loading" class="loading"><span class="spinner"></span><p>Preparing the pages…</p></div>
+        <div id="flip" class="flip"></div>
+      </div>
+      <p class="hint">Turn pages using the arrows, keyboard or page corners. Your place is remembered on this device.</p>
+    </div>
+  </section>
+</div>
+<input id="pdfInput" type="file" accept=".pdf,application/pdf" hidden>
+</body></html>
