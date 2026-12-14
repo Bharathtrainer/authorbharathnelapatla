@@ -6,6 +6,7 @@ const BOOKS=[
  {id:'book4',title:'KANNE SAAMI',subtitle:'A Journey to Ayyappa',description:'A spiritual journey of devotion and personal discovery.',symbol:'❀',c1:'#e8ce91',c2:'#c6a57f',status:'Reading edition'}
 ];
 const progressKey=id=>'bn-reader-page-'+id;
+let fallbackUrl=null, activeIndex=0;
 let db=null, flip=null, pdf=null, pages=[], book=null, job=0, zoom=1, pdfjs=null;
 const running=new Map();
 function notice(message){const e=$('loginError');e.textContent=message;}
@@ -76,7 +77,7 @@ $('pdfInput').addEventListener('change',async e=>{
  catch(err){alert('Could not store this PDF: '+err.message);}
 });
 function closeBook(){
- job++;running.clear();try{flip?.destroy();}catch{}flip=null;
+ job++;running.clear();if(fallbackUrl){URL.revokeObjectURL(fallbackUrl);fallbackUrl=null;} flip=null; activeIndex=0;
  try{pdf?.destroy();}catch{}pdf=null;pages=[];book=null;
  $('flip').replaceChildren();$('flip').style.transform='scale(1)';zoom=1;$('zoomLabel').textContent='100%';
 }
@@ -122,7 +123,7 @@ async function openBook(b){
  const token=++job;
  try{
   const blob=await stored(b.id);if(!blob)throw Error('No PDF imported for this book.');
-  const lib=await getPdfJs();if(token!==job)return;
+  fallbackUrl=URL.createObjectURL(blob); const lib=await getPdfJs();if(token!==job)return;
   pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
   if(token!==job)return;
   pages=Array.from({length:pdf.numPages},(_,i)=>{
@@ -130,18 +131,33 @@ async function openBook(b){
    div.setAttribute('aria-label','Page '+(i+1));return div;
   });
   const saved=Math.max(0,Math.min(pdf.numPages-1,Number(localStorage.getItem(progressKey(b.id))||1)-1));
-  await near(saved,token);await near(0,token);if(token!==job)return;
-  const host=$('flip');host.replaceChildren(...pages);
-  flip=new St.PageFlip(host,{width:420,height:630,size:'stretch',minWidth:245,maxWidth:560,minHeight:367,maxHeight:840,
-   showCover:true,drawShadow:true,maxShadowOpacity:.25,usePortrait:true,flippingTime:650,swipeDistance:25,mobileScrollSupport:false});
-  flip.loadFromHTML(pages);
-  flip.on('flip',ev=>pageChanged(ev.data));
-  if(saved>0)flip.turnToPage(saved);
-  pageChanged(saved);$('loading').classList.add('hidden');
- }catch(err){if(token===job){$('loading').classList.remove('hidden');$('loading').textContent='Could not open the book: '+err.message;}}
+  await drawPage(saved,token);if(token!==job)return;
+  activeIndex=saved;
+  await displayPage(saved);
+  $('loading').classList.add('hidden');
+ }catch(err){if(token===job){
+  $('loading').classList.add('hidden');
+  const host=$('flip');host.replaceChildren();
+  const msg=document.createElement('p');msg.textContent='Animated reader unavailable: '+err.message;host.append(msg);
+  if(fallbackUrl){const link=document.createElement('a');link.href=fallbackUrl;link.target='_blank';link.rel='noopener';link.textContent='Open PDF in browser reader';host.append(link);}
+ }}
 }
-$('prev').addEventListener('click',()=>flip?.flipPrev());
-$('next').addEventListener('click',()=>flip?.flipNext());
+async function displayPage(i){
+ if(!pdf||!book)return;
+ const token=job;activeIndex=Math.max(0,Math.min(pdf.numPages-1,i));
+ const index=activeIndex;
+ await drawPage(index,token);
+ if(token!==job||index!==activeIndex)return;
+ const host=$('flip');host.replaceChildren(pages[index]);
+ pages[index].animate([{opacity:.45,transform:'perspective(1200px) rotateY(-12deg)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+ $('currentPage').textContent=index+1;$('totalPages').textContent=pdf.numPages;
+ $('prev').disabled=index===0;$('next').disabled=index===pdf.numPages-1;
+ localStorage.setItem(progressKey(book.id),String(index+1));
+}
+function move(delta){displayPage(activeIndex+delta).catch(err=>{alert(err.message);});}
+$('prev').addEventListener('click',()=>move(-1));
+$('next').addEventListener('click',()=>move(1));
+
 function changeZoom(d){zoom=Math.min(1.35,Math.max(.7,Math.round((zoom+d)*100)/100));$('flip').style.transform='scale('+zoom+')';$('zoomLabel').textContent=Math.round(zoom*100)+'%';}
 $('zoomIn').addEventListener('click',()=>changeZoom(.1));$('zoomOut').addEventListener('click',()=>changeZoom(-.1));
 $('fullscreen').addEventListener('click',async()=>{
@@ -149,6 +165,6 @@ $('fullscreen').addEventListener('click',async()=>{
 });
 document.addEventListener('keydown',e=>{
  if($('reader').classList.contains('hidden')||e.target.closest('input,textarea'))return;
- if(e.key==='ArrowRight')flip?.flipNext();else if(e.key==='ArrowLeft')flip?.flipPrev();
+ if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft')move(-1);
 });
 start();
