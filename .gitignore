@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+library/
+books/
+*.pdf
+*.epub
+*.zip
+.DS_Store
